@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Levity Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <header class="toolbar">
+      <div class="toolbar-group">
+        <button id="btn-open" title="Open File (Shortcut: Cmd/Ctrl+O)">📂 Open</button>
+        <button id="btn-save" title="Save File (Shortcut: Cmd/Ctrl+S)">💾 Save</button>
+        <button id="btn-new" title="New File (Shortcut: Cmd/Ctrl+N)">📄 New</button>
+        <input type="text" id="file-name-input" class="file-name-input" value="untitled.txt" placeholder="Filename" />
+      </div>
+
+      <div class="toolbar-group">
+        <button id="btn-layout-split" class="active">Split View</button>
+        <button id="btn-layout-single">Single View</button>
+        <select id="select-theme-style">
+          <option value="Minimalism">Minimalism</option>
+          <option value="NeoBrutalism">NeoBrutalism</option>
+          <option value="Glassmorphism">Glassmorphism</option>
+          <option value="Paper">Paper</option>
+          <option value="Neumorphism">Neumorphism</option>
+          <option value="Cyberpunk">Cyberpunk</option>
+        </select>
+        <button id="btn-theme-mode">🌙 Dark</button>
+      </div>
+    </header>
+
+    <main class="workspace" id="workspace-container">
+      <section class="workspace-panel" id="editor-panel" style="position: relative;">
+        <div class="panel-header">
+          <div style="display: flex; align-items: center;">
+            <span>Editor</span>
+            <button id="btn-md-help" class="help-button" title="Markdown Syntax Guide" style="display: none;">?</button>
+          </div>
+          <div class="header-controls">
+            <button id="btn-editor-search-icon" class="icon-button" title="Find and Replace (Shortcut: Ctrl+F)">🔍</button>
+            <button id="btn-editor-refresh" class="icon-button" title="Reset Editor Changes">🔄</button>
+            <span id="editor-format-badge">Plain Text</span>
+          </div>
+        </div>
+        <div class="panel-content">
+          <div id="editor-container"></div>
+        </div>
+        <div id="editor-path-bar" class="file-path-bar" title="">untitled.txt</div>
+        <div id="editor-search-widget" class="search-widget" style="display: none;">
+          <div class="search-widget-row find-row">
+            <button id="btn-editor-search-toggle" class="search-toggle-btn" title="Toggle Replace">▶</button>
+            <div class="input-wrapper">
+              <input type="text" id="editor-search-input" placeholder="Find" autocomplete="off" />
+              <button id="btn-editor-search-case" class="search-option-btn" title="Match Case">Aa</button>
+              <span id="editor-search-count" class="search-count">0/0</span>
+            </div>
+            <button id="btn-editor-search-prev" class="widget-btn" title="Previous Match (Shift+Enter)">↑</button>
+            <button id="btn-editor-search-next" class="widget-btn" title="Next Match (Enter)">↓</button>
+            <button id="btn-editor-search-close" class="widget-btn close-btn" title="Close (Escape)">&times;</button>
+          </div>
+          <div id="editor-replace-row" class="search-widget-row replace-row" style="display: none;">
+            <div class="spacer-btn"></div>
+            <div class="input-wrapper">
+              <input type="text" id="editor-replace-input" placeholder="Replace" autocomplete="off" />
+            </div>
+            <button id="btn-editor-replace" class="widget-btn text-btn" title="Replace (Enter)">Replace</button>
+            <button id="btn-editor-replace-all" class="widget-btn text-btn" title="Replace All (Alt+Enter)">All</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="resize-gutter" class="resize-gutter"></div>
+
+      <section class="workspace-panel" id="preview-panel" style="position: relative;">
+        <div class="panel-header">
+          <span>Preview</span>
+          <div class="header-controls">
+            <button id="btn-preview-search-icon" class="icon-button" title="Find in Preview (Shortcut: Ctrl+F)">🔍</button>
+            <button id="btn-refresh" class="icon-button" title="Force Refresh Preview">🔄</button>
+            <button id="btn-export" class="icon-button" title="Export Preview to PDF" style="display: none;">📥</button>
+            <span id="preview-format-badge">-</span>
+          </div>
+        </div>
+        <div class="panel-content" id="preview-container">
+          <div class="preview-content" id="markdown-preview"></div>
+          <div class="preview-content" id="json-preview"></div>
+          <iframe class="preview-content" id="html-preview" sandbox="allow-scripts" style="border: none; width: 100%; height: 100%; background: var(--editor-bg); color: var(--editor-text);"></iframe>
+          <div class="preview-content" id="plain-preview" style="padding: 20px; opacity: 0.6; text-align: center;">
+            No preview available for plain text files.
+          </div>
+        </div>
+        <div id="preview-search-widget" class="search-widget" style="display: none;">
+          <div class="search-widget-row find-row">
+            <div class="spacer-btn"></div>
+            <div class="input-wrapper">
+              <input type="text" id="preview-search-input" placeholder="Find in Preview" autocomplete="off" />
+              <button id="btn-preview-search-case" class="search-option-btn" title="Match Case">Aa</button>
+              <span id="preview-search-count" class="search-count">0/0</span>
+            </div>
+            <button id="btn-preview-search-prev" class="widget-btn" title="Previous Match (Shift+Enter)">↑</button>
+            <button id="btn-preview-search-next" class="widget-btn" title="Next Match (Enter)">↓</button>
+            <button id="btn-preview-search-close" class="widget-btn close-btn" title="Close (Escape)">&times;</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <div id="mermaid-modal" class="modal-overlay">
+      <div class="modal-content">
+        <button id="btn-modal-close" class="modal-close-button" title="Close Modal">&times;</button>
+        <div class="modal-body" id="modal-zoom-body">
+          <div id="modal-zoom-container" class="zoom-container"></div>
+        </div>
+        <div class="modal-footer-instructions">
+          <span>드래그로 이동, 휠로 확대/축소</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="md-help-modal" class="modal-overlay">
+      <div class="modal-content" style="max-width: 850px; width: 90vw; height: 80vh;">
+        <button id="btn-md-help-close" class="modal-close-button" title="Close Modal">&times;</button>
+        <div class="modal-header-title" style="padding: 20px 20px 10px; font-weight: 700; font-size: 1.2rem; border-bottom: var(--border-width) solid var(--border-color); display: flex; align-items: center; gap: 8px;">
+          <span>📝 Markdown 작성 가이드</span>
+        </div>
+        <div class="modal-body" style="padding: 20px; overflow-y: auto; cursor: default; height: calc(100% - 60px);">
+          <div class="md-guide-section">
+            <h3>#️⃣ 제목 (Headers)</h3>
+            <div class="guide-split-row">
+              <div class="guide-col-left">
+                <pre><code># 제목 1 (H1)
+## 제목 2 (H2)
+### 제목 3 (H3)</code></pre>
+              </div>
+              <div class="guide-col-right">
+                <h1>제목 1 (H1)</h1>
+                <h2>제목 2 (H2)</h2>
+                <h3>제목 3 (H3)</h3>
+              </div>
+            </div>
+          </div>
+          
+          <div class="md-guide-section">
+            <h3>✨ 텍스트 강조 (Emphasis)</h3>
+            <div class="guide-split-row">
+              <div class="guide-col-left">
+                <pre><code>**굵은 글씨 (Bold)**
+*기울어진 글씨 (Italic)*
+`인라인 코드 (Inline Code)`</code></pre>
+              </div>
+              <div class="guide-col-right">
+                <p><strong>굵은 글씨 (Bold)</strong></p>
+                <p><em>기울어진 글씨 (Italic)</em></p>
+                <p><code>인라인 코드 (Inline Code)</code></p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="md-guide-section">
+            <h3>🔗 링크 (Links)</h3>
+            <div class="guide-split-row">
+              <div class="guide-col-left">
+                <pre><code>[Levity 홈페이지](https://github.com)</code></pre>
+              </div>
+              <div class="guide-col-right">
+                <p><a href="https://github.com" target="_blank" rel="noopener noreferrer">Levity 홈페이지</a></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="md-guide-section">
+            <h3>📁 파일 링크 (File Links)</h3>
+            <div class="guide-split-row">
+              <div class="guide-col-left">
+                <pre><code>[다른 마크다운](./notes.md)
+[프로젝트 설정](../package.json)</code></pre>
+              </div>
+              <div class="guide-col-right">
+                <p><a href="#" onclick="return false;" style="color: var(--accent-color); text-decoration: underline; font-weight: 500;">📁 다른 마크다운</a></p>
+                <p><a href="#" onclick="return false;" style="color: var(--accent-color); text-decoration: underline; font-weight: 500;">📁 프로젝트 설정</a></p>
+                <span style="font-size: 0.75rem; opacity: 0.6; display: block; margin-top: 4px;">* 로컬 파일(.md, .json, .txt) 링크를 클릭하면 새 에디터 창으로 즉시 열립니다.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="md-guide-section">
+            <h3>🖼️ 이미지 (Images)</h3>
+            <div class="guide-split-row">
+              <div class="guide-col-left">
+                <pre><code>![대체 텍스트](https://picsum.photos/120/60)</code></pre>
+              </div>
+              <div class="guide-col-right">
+                <p><img src="https://picsum.photos/120/60" alt="대체 텍스트" style="max-width: 100%; height: auto; border-radius: var(--border-radius); border: var(--border-width) solid var(--border-color);" /></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="md-guide-section">
+            <h3>📋 목록 (Lists)</h3>
+            <div class="guide-split-row">
+              <div class="guide-col-left">
+                <pre><code>- 마크다운 목록 1
+  - 서브 목록 1-1
+  - 서브 목록 1-2
+- 마크다운 목록 2</code></pre>
+              </div>
+              <div class="guide-col-right">
+                <ul>
+                  <li>마크다운 목록 1
+                    <ul>
+                      <li>서브 목록 1-1</li>
+                      <li>서브 목록 1-2</li>
+                    </ul>
+                  </li>
+                  <li>마크다운 목록 2</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="md-guide-section">
+            <h3>💬 인용구 (Blockquotes)</h3>
+            <div class="guide-split-row">
+              <div class="guide-col-left">
+                <pre><code>> 중요한 인용구를 작성합니다.
+> 여러 줄의 인용구도 가능합니다.</code></pre>
+              </div>
+              <div class="guide-col-right">
+                <blockquote>중요한 인용구를 작성합니다.<br>여러 줄의 인용구도 가능합니다.</blockquote>
+              </div>
+            </div>
+          </div>
+
+          <div class="md-guide-section">
+            <h3>➖ 가로 선 (Horizontal Rules)</h3>
+            <div class="guide-split-row">
+              <div class="guide-col-left">
+                <pre><code>---</code></pre>
+              </div>
+              <div class="guide-col-right">
+                <hr />
+              </div>
+            </div>
+          </div>
+          
+          <div class="md-guide-section">
+            <h3>💻 코드 블록 (Code Block)</h3>
+            <div class="guide-split-row">
+              <div class="guide-col-left">
+                <pre><code>```javascript
+const name = "Levity";
+console.log(name);
+```</code></pre>
+              </div>
+              <div class="guide-col-right">
+                <pre><code>const name = "Levity";
+console.log(name);</code></pre>
+              </div>
+            </div>
+          </div>
+          
+          <div class="md-guide-section">
+            <h3>📊 테이블 (Table)</h3>
+            <div class="guide-split-row">
+              <div class="guide-col-left">
+                <pre><code>| 항목 | 가격 | 수량 |
+|---|---:|:---:|
+| 사과 | 1,000원 | 5개 |
+| 바나나 | 1,500원 | 2개 |</code></pre>
+              </div>
+              <div class="guide-col-right">
+                <div class="table-container" style="margin: 0;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>항목</th>
+                        <th style="text-align: right">가격</th>
+                        <th style="text-align: center">수량</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>사과</td>
+                        <td style="text-align: right">1,000원</td>
+                        <td style="text-align: center">5개</td>
+                      </tr>
+                      <tr>
+                        <td>바나나</td>
+                        <td style="text-align: right">1,500원</td>
+                        <td style="text-align: center">2개</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="md-guide-section">
+            <h3>🧜‍♀️ Mermaid 다이어그램</h3>
+            <div class="guide-split-row">
+              <div class="guide-col-left">
+                <pre><code>```mermaid
+graph TD
+  A[시작] --> B(진행)
+  B --> C[종료]
+```</code></pre>
+              </div>
+              <div class="guide-col-right">
+                <div style="font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 8px; border: var(--border-width) solid var(--border-color); border-radius: var(--border-radius); padding: 12px; background: rgba(128,128,128,0.03);">
+                  <div style="border: var(--border-width) solid var(--accent-color); border-radius: var(--border-radius); padding: 4px 12px; font-size: 0.85rem; font-weight: bold; background: var(--editor-bg); box-shadow: var(--shadow-style); color: var(--text-color);">시작</div>
+                  <div style="color: var(--accent-color); font-size: 0.9rem; line-height: 1;">⬇️</div>
+                  <div style="border: var(--border-width) solid var(--border-color); border-radius: 20px; padding: 4px 12px; font-size: 0.85rem; background: var(--editor-bg); box-shadow: var(--shadow-style); color: var(--text-color);">진행</div>
+                  <div style="color: var(--accent-color); font-size: 0.9rem; line-height: 1;">⬇️</div>
+                  <div style="border: var(--border-width) solid var(--accent-color); border-radius: var(--border-radius); padding: 4px 12px; font-size: 0.85rem; font-weight: bold; background: var(--editor-bg); box-shadow: var(--shadow-style); color: var(--text-color);">종료</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

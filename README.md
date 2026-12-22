@@ -14,6 +14,7 @@ Tauri 2, TypeScript, CodeMirror 6 기반의 데스크톱 텍스트/마크다운/
 * **Markdown (`.md`)**
   * Web Worker(`markdown_worker.ts`)에서 비동기 파싱하고, `MarkdownPreview`의 diff 기반 DOM 패치와 Mermaid SVG 캐시로 대용량 문서의 재렌더링 비용을 줄입니다.
   * 테이블(정렬 포함), 중첩 목록, 인용구, 들여쓰기된 펜스 코드 블록(```` ``` ````, `~~~`), Mermaid 다이어그램을 지원합니다.
+  * 코드 블록은 `highlight.js`로 구문 강조하며 Light/Dark/인쇄용 색상 팔레트와 워커 내 LRU 캐시(최대 500개)를 적용합니다.
   * 로컬 이미지 상대경로를 Tauri `asset:` 프로토콜 URL로 변환해 표시합니다.
   * 로컬 파일 링크(`.txt`, `.md`, `.json`, `.jsonc`, `.html`, `.htm`)를 클릭하면 새 에디터 창에서 엽니다.
   * Mermaid 구문 오류가 발생하면 에러 안내 박스를 표시합니다. 정상 렌더링된 다이어그램을 클릭하면 확대 모달(`ZoomModal`)이 열리며 드래그 이동과 휠 확대/축소(`0.1x`~`10x`)를 지원합니다.
@@ -29,7 +30,7 @@ Tauri 2, TypeScript, CodeMirror 6 기반의 데스크톱 텍스트/마크다운/
 
 ### 테마 시스템
 
-* **스타일**: `Minimalism`, `NeoBrutalism`, `Glassmorphism`
+* **스타일**: `Minimalism`, `NeoBrutalism`, `Glassmorphism`, `Paper`, `Neumorphism`, `Cyberpunk`
 * **모드**: `Light`, `Dark`
 * 선택한 `theme_style`과 `theme_mode`는 OS 앱 설정 디렉토리의 `config.json`에 저장되어 재실행 시 복원됩니다.
 
@@ -108,7 +109,7 @@ npm run tauri dev
 
 ### 유닛 테스트
 
-* **프론트엔드 (Vitest, 10개 파일 / 56개 테스트)**
+* **프론트엔드 (Vitest, 10개 파일 / 61개 테스트)**
   ```bash
   npm test
   ```
